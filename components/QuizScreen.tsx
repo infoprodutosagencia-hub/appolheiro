@@ -15,9 +15,6 @@ const QuizScreen: React.FC<QuizScreenProps> = ({
   totalQuestions, 
   onAnswer 
 }) => {
-  // Prevent crash if question is undefined
-  if (!question) return null;
-
   const progressPercentage = ((currentIndex + 1) / totalQuestions) * 100;
 
   return (

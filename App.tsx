@@ -6,7 +6,7 @@ import OfferScreen from './components/OfferScreen';
 import SimulatorScreen from './components/SimulatorScreen';
 import SimulationScreen from './components/SimulationScreen';
 import AiSimulationSequence from './components/AiSimulationSequence';
-import SalesSequence from './components/SalesSequence';
+import SalesSequence from './components/SalesSequence'; // Import new component
 import { AppStep, UserAnswers, Game, SelectedBet } from './types';
 import { QUESTIONS } from './constants';
 
@@ -15,7 +15,6 @@ const App: React.FC = () => {
   const [step, setStep] = useState<AppStep>('WELCOME');
   const [currentQuizIndex, setCurrentQuizIndex] = useState(0);
   const [answers, setAnswers] = useState<UserAnswers>({});
-  const [isTransitioning, setIsTransitioning] = useState(false);
   
   // Betting Data
   const [simulationData, setSimulationData] = useState<{game: Game, slip: SelectedBet[], amount: number} | null>(null);
@@ -25,23 +24,17 @@ const App: React.FC = () => {
   };
 
   const handleAnswer = (answerId: string) => {
-    if (isTransitioning) return;
-
-    // Record answer with safety check
-    if (QUESTIONS[currentQuizIndex]) {
-      setAnswers((prev) => ({
-        ...prev,
-        [QUESTIONS[currentQuizIndex].id]: answerId,
-      }));
-    }
+    // Record answer
+    setAnswers((prev) => ({
+      ...prev,
+      [QUESTIONS[currentQuizIndex].id]: answerId,
+    }));
 
     // Next logic
     if (currentQuizIndex < QUESTIONS.length - 1) {
-      setIsTransitioning(true);
       // Add a tiny delay for visual feedback if needed, currently instant
       setTimeout(() => {
         setCurrentQuizIndex((prev) => prev + 1);
-        setIsTransitioning(false);
       }, 250);
     } else {
       setStep('LOADING');
@@ -81,8 +74,6 @@ const App: React.FC = () => {
       case 'WELCOME':
         return <WelcomeScreen onStart={startQuiz} />;
       case 'QUIZ':
-        // Guard against rendering if question is undefined
-        if (!QUESTIONS[currentQuizIndex]) return null;
         return (
           <QuizScreen
             question={QUESTIONS[currentQuizIndex]}
